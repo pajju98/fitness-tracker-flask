@@ -1,8 +1,24 @@
-import sqlite3
+import os
+import psycopg2
+from psycopg2.extras import RealDictCursor
+from dotenv import load_dotenv
+
+load_dotenv()
 
 def get_db_connection():
-    connection = sqlite3.connect("fitness.db")
+    database_url = os.environ["DATABASE_URL"]
 
-    connection.row_factory = sqlite3.Row
+    if database_url.startswith("postgres://"):
+        database_url = database_url.replace(
+            "postgres://",
+            "postgresql://",
+            1
+        )
+
+    connection = psycopg2.connect(
+        database_url,
+        cursor_factory=RealDictCursor
+    )
 
     return connection
+
