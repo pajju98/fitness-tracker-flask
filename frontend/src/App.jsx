@@ -1,9 +1,15 @@
 
 import { useState, useEffect } from "react";
-import axios from "axios";
 import "./App.css";
 import WorkoutCard from "./components/WorkoutCard";
 import WorkoutForm from "./components/WorkoutForm";
+
+import {
+  getWorkouts,
+  createWorkout,
+  editWorkout,
+  removeWorkout
+} from "./services/workoutService";
 
 function App() {
 
@@ -31,11 +37,8 @@ function App() {
     setError("");
 
     try {
-      const response = await axios.get(
-        "http://127.0.0.1:5000/workouts"
-      );
-
-      setWorkouts(response.data);
+      const data = await getWorkouts();
+      setWorkouts(data);
 
     } catch (error) {
       console.log(error);
@@ -47,12 +50,9 @@ function App() {
   }
 
   async function addWorkout(newWorkout) {
-    try {
-      await axios.post(
-        "http://127.0.0.1:5000/add-workout",
-        newWorkout
-      );
 
+    try {
+      await createWorkout(newWorkout);
       await fetchWorkouts();
       return true;
 
@@ -74,10 +74,7 @@ function App() {
     }
 
     try {
-      await axios.delete(
-        `http://127.0.0.1:5000/delete-workout/${id}`
-      );
-
+      await removeWorkout(id);
       await fetchWorkouts();
 
     } catch (error) {
@@ -90,18 +87,16 @@ function App() {
 
     const newDuration = prompt("Enter new duration");
 
-    if (newDuration === null ||
-        !Number.isInteger(Number(newDuration)) ||
-        Number(newDuration) <= 0) {
+    if (
+      newDuration === null ||
+      !Number.isInteger(Number(newDuration)) ||
+      Number(newDuration) <= 0
+    ) {
       return;
     }
 
     try {
-      await axios.put(
-        `http://127.0.0.1:5000/update-workout/${id}`,
-        { duration: Number(newDuration) }
-      );
-
+      await editWorkout(id, Number(newDuration));
       await fetchWorkouts();
 
     } catch (error) {
